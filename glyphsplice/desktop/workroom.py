@@ -14,6 +14,7 @@ from .ink_desk import InkDesk
 from .metrics_desk import MetricsDesk
 from .preflight import PreflightDesk
 from .press import PressView
+from .spacing_desk import SpacingDesk
 
 
 class Workroom:
@@ -41,10 +42,11 @@ class Workroom:
         self.links = LinkDesk(self.tabs, self)
         self.preflight = PreflightDesk(self.tabs, self)
         self.ink = InkDesk(self.tabs, self)
+        self.spacing = SpacingDesk(self.tabs, self)
         self.cases = CaseDesk(self.tabs, self)
         for tab, caption in ((self.press, "Specimen sheet"), (self.metrics, "Outline metrics"),
                              (self.coverage, "Characters and pairs"), (self.links, "Component paths"),
-                             (self.ink, "Ink bands"),
+                             (self.ink, "Ink bands"), (self.spacing, "Spacing advice"),
                              (self.preflight, "Readiness"),
                              (self.cases, "Press case")):
             self.tabs.add(tab, text=caption)
@@ -57,7 +59,7 @@ class Workroom:
 
     def enter(self, _=None):
         selected = self.tabs.nametowidget(self.tabs.select())
-        if selected in (self.press, self.metrics, self.coverage, self.links, self.ink):
+        if selected in (self.press, self.metrics, self.coverage, self.links, self.ink, self.spacing):
             selected.refresh()
         elif selected is self.cases:
             self.cases.refresh()

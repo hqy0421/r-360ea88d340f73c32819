@@ -138,3 +138,52 @@ def metric_chart(canvas, traces, em):
             canvas.create_line(*[n for p in segments for n in p], fill=color, width=2)
     canvas.create_text(8, 11, text=f"{high:g}", anchor="nw", fill=MUTE)
     canvas.create_text(8, 18 + heights, text=f"{low:g}", anchor="nw", fill=MUTE)
+
+
+def spacing_diagram(canvas, instance, plan):
+    """Draw the test glyphs and mark the tightest height with shared ink."""
+    canvas.delete("all")
+    if not plan.advice:
+        canvas.create_text(20, 18, text="No neighbour pairs to diagram.", fill=MUTE, anchor="nw")
+        return
+    em = plan.units
+    scale = min(max(1, (canvas.winfo_width() - 60) / max(1.0, em * 2.6)),
+                (canvas.winfo_height() - 46) / (em * 0.95))
+    origin_x, baseline = 34, canvas.winfo_height() - 30
+    x = origin_x
+    previous = None
+    tightest = min((band for item in plan.advice for band in item.bands),
+                   key=lambda band: band.gap, default=None)
+    char_to_key = {glyph.char: key for key, glyph in instance.project.glyphs.items()
+                   if glyph.char is not None}
+    for char in plan.text:
+        if char == "\n":
+            break
+        key = char_to_key.get(char)
+        if key is None:
+            x += em * .5
+            previous = None
+            continue
+        if previous is not None:
+            x += instance.kern(previous, key)
+        try:
+            shape = instance.resolve(key)
+        except ValueError:
+            shape = None
+        if shape is not None and shape.contours:
+            rings = [[(x + a * scale, baseline - b * scale) for a, b in ring.polyline()]
+                     for ring in shape.contours]
+            top = int(min(v for ring in rings for _, v in ring))
+            bottom = int(max(v for ring in rings for _, v in ring)) + 1
+            for strip in filled_strips(rings, top, bottom, max(1, ceil((bottom - top) / 420))):
+                canvas.create_rectangle(*strip, outline="", fill=INK)
+        x += instance.advance(key)
+        previous = key
+    if tightest is not None:
+        advice = next(item for item in plan.advice
+                      if any(band.gap == tightest.gap for band in item.bands))
+        y = baseline - tightest.middle * scale
+        canvas.create_text(20, 12, anchor="nw", fill=MUTE,
+                           text=f"Tightest shared-ink gap {advice.left}/{advice.right}: "
+                                f"{tightest.gap:.1f} units at y {tightest.middle:.0f}")
+        canvas.create_line(origin_x, y, canvas.winfo_width() - 12, y, fill=MARK, dash=(4, 3))

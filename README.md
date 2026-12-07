@@ -29,3 +29,9 @@ Open **Press room** in the main toolbar to set a specimen at several weights on 
 Outline metrics reports the actual cubic bounds at several positions on the weight axis. Characters and pairs lists occurrences in the current editor text and the directed pairs it exercises. Component paths shows which source masters supply an attachment. Ink bands approximates outline coverage using the proof's even–odd fill and can compare resolutions before exporting a reading.
 
 The readiness check evaluates required characters, usable print size, and overhang limits against current specimen settings or a saved press case. Use **Use settings in case** to bind the composed settings to a case. A case saves its settings and observations in a separate local file. It can export a printable handoff. The font masters, original project format and original studio export remain available throughout.
+
+## Spacing advice
+
+Open the **Spacing advice** tab in the press room and enter a short trial (for example three glyphs) at the studio weight with a net clearance in design units. Measuring probes horizontal ink rows, so slanted neighbours such as **A/V** are judged only at heights where both sides actually carry ink — the whole-glyph rectangles can nearly touch while the real shared-ink gap stays wide. Each directed neighbour pair reports its current adjustment, the smallest adjustment that leaves the clearance everywhere ink faces ink, the natural gap and the shared-ink height range.
+
+Lock a directed pair to keep its current adjustment. If that value cannot keep the requested clearance, the pair is marked **LOCKED CONFLICT** with the conflicting height band, and the whole string cannot be accepted. Measuring never edits the project: choose **Accept whole string…** to write the pair values to both masters, after which the studio specimen and press sheets use the new spacing. The advice can also be exported to CSV.

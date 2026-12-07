@@ -45,6 +45,40 @@ def main():
         root.update()
         assert room.ink.reading.area > 0
         assert room.ink.canvas.find_all()
+        room.tabs.select(room.spacing)
+        root.update()
+        room.spacing.trial.set("AVT")
+        room.spacing.clearance.set("40")
+        room.spacing.measure()
+        root.update()
+        assert room.spacing.plan is not None and room.spacing.plan.feasible
+        assert room.spacing.canvas.find_all()
+        av = next(item for item in room.spacing.plan.advice if (item.left, item.right) == ("A", "V"))
+        assert av.natural_gap > av.current and av.suggested < av.current
+        before = dict(studio.project.kerning)
+        # A locked pair that cannot clear the requested gap blocks the whole string.
+        room.spacing.lock_left.set("A")
+        room.spacing.lock_right.set("V")
+        room.spacing.add_lock()
+        room.spacing.clearance.set("320")
+        room.spacing.measure()
+        root.update()
+        assert not room.spacing.plan.feasible
+        blocked = next(item for item in room.spacing.plan.advice if (item.left, item.right) == ("A", "V"))
+        assert blocked.locked and blocked.conflict_top is not None
+        room.spacing.accept()
+        root.update()
+        assert studio.project.kerning == before
+        # Unlock, re-measure and accept: the live run now uses the suggested pair values.
+        room.spacing.remove_lock()
+        room.spacing.clearance.set("40")
+        room.spacing.measure()
+        room.spacing.accept()
+        root.update()
+        assert studio.dirty
+        suggested = {item.left: item.suggested for item in room.spacing.plan.advice}
+        assert abs(studio.project.kerning[("A", "V")][0] - suggested["A"]) < 1e-6
+        assert abs(studio.proof.placements[1].kern - suggested["A"]) < 1e-6
         room.tabs.select(room.preflight)
         room.preflight.requires.delete("1.0", "end")
         room.preflight.requires.insert("1.0", "A?")
